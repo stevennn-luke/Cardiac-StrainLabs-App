@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "23271119955",
+    "project_id": "cardiac-strainlabs",
+    "storage_bucket": "cardiac-strainlabs.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:23271119955:android:01163e5476911840bf7aa6",
+        "android_client_info": {
+          "package_name": "strainLabs.com"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "23271119955-6v90fkrfol3s6s1moc8duabls4jcgohd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA82Xl7OywMw-SQ1RE5vGtFUZ4mmutpGaE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "23271119955-6v90fkrfol3s6s1moc8duabls4jcgohd.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "23271119955-vlrc33rnn03vm1h04cpvkl6m437p1m51.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "strainlabs.com"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

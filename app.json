@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "CardiacStrainLabsRN",
+    "name": "Cardian-Strain Labs",
     "slug": "CardiacStrainLabsRN",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/AppIcons/appstore.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
@@ -13,18 +13,30 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.cardiacstrainlabs.app"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/AppIcons/playstore.png",
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.cardiacstrainlabs.app"
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "scheme": "cardiacstrainlabs",
+    "plugins": [
+      "expo-dev-client",
+      "react-native-fast-tflite"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "b97fed6e-2b4e-42c0-864a-3f7d1703b76a"
+      }
     }
   }
 }
