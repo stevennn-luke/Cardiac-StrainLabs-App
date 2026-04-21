@@ -55,7 +55,6 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
   const [isSaving, setIsSaving] = useState(false);
   const fadeAnim = useState(new Animated.Value(0))[0];
 
-  // Pre-fill form when an existing user is selected
   useEffect(() => {
     if (prefillData) {
       setFormData({
@@ -79,7 +78,6 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
 
   const simulateOCR = async () => {
     setIsOcrLoading(true);
-    // Simulate API delay
     setTimeout(() => {
       setFormData(prev => ({
         ...prev,
@@ -103,7 +101,6 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
         simulateOCR();
       }
     } catch (error) {
-      console.error(error);
       Alert.alert('Error', 'Failed to pick document.');
     }
   };
@@ -120,7 +117,6 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
         simulateOCR();
       }
     } catch (error) {
-      console.error(error);
       Alert.alert('Error', 'Failed to pick image.');
     }
   };
@@ -147,7 +143,7 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
 
   const calculateBMI = (height: string, weight: string) => {
     if (!height || !weight) return '';
-    const h = parseFloat(height) / 100; // Convert cm to m
+    const h = parseFloat(height) / 100;
     const w = parseFloat(weight);
     const bmi = w / (h * h);
     return bmi.toFixed(1);
@@ -165,12 +161,10 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
     setFormData(prev => {
       const newData = { ...prev, [field]: value };
 
-      // Auto-calculate age when DOB changes
       if (field === 'dob') {
         newData.age = calculateAge(value);
       }
 
-      // Auto-calculate BMI when height or weight changes
       if (field === 'height' || field === 'weight') {
         newData.bmi = calculateBMI(
           field === 'height' ? value : newData.height,
@@ -196,7 +190,6 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
       return;
     }
     if (!formData.height || !formData.weight) {
-      // Allow if BMI is directly provided instead
       if (!formData.bmi) {
         Alert.alert('Missing Info', 'Please enter height & weight, or enter BMI directly.');
         return;
@@ -229,11 +222,8 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
     setIsSaving(true);
     let resultData = null;
 
-    // Use TFLite Model
     if (model.state === 'loaded' && model.model) {
       try {
-        console.log("Running TFLite inference...");
-
         const input = [
           parseFloat(formData.bmi) || 0,
           parseFloat(formData.nfatc3) || 0,
@@ -243,40 +233,20 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
           parseFloat(formData.gls) || 0
         ];
 
-        console.log("Input features:", input);
-
-        // Model expects shape [1, 6] - wrap in array for batch dimension
         const inputTensor = [new Float32Array(input)];
-
-        // Run inference
         const result = await model.model.run(inputTensor);
-        console.log("Raw result:", result);
-        console.log("Result type:", typeof result);
-        console.log("Result[0]:", result?.[0]);
 
         if (!result || !result[0]) {
-          throw new Error("Model returned undefined or invalid result");
+          throw new Error('Model returned undefined or invalid result');
         }
 
-        // Output shape is [[p0, p1, p2]] - outer array is batch wrapper
-        // result[0] gives us [p0, p1, p2] directly
         const predictions = result[0] as any;
-        const pClass0 = Number(predictions[0]); // Healthy/Low Risk
-        const pClass1 = Number(predictions[1]); // Risk class 1
-        const pClass2 = Number(predictions[2]); // Risk class 2
+        const pClass0 = Number(predictions[0]);
+        const pClass1 = Number(predictions[1]);
+        const pClass2 = Number(predictions[2]);
 
-        console.log("P(Class 0 - Healthy):", pClass0);
-        console.log("P(Class 1):", pClass1);
-        console.log("P(Class 2):", pClass2);
-
-        // Model now outputs proper softmax probabilities [p0, p1, p2] that sum to 1.0
-        // Class 0 = Healthy/Low Risk
-        // Class 1, 2 = Various risk levels
-        // Risk probability = 1 - P(Healthy) = P(Class1) + P(Class2)
         let riskProb = 1 - pClass0;
 
-        // Rule-based override: Check for obvious high-risk clinical indicators
-        // This overrides the model if clear risk factors are present
         const bmi = parseFloat(formData.bmi) || 0;
         const probnp = parseFloat(formData.probnp) || 0;
         const ef = parseFloat(formData.ef) || 0;
@@ -286,7 +256,6 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
 
         let clinicalRiskFactors = [];
 
-        // Check clinical thresholds
         if (bmi >= 30) clinicalRiskFactors.push('Obesity (BMI ≥30)');
         if (probnp > 400) clinicalRiskFactors.push('Very High proBNP (>400 pg/mL)');
         else if (probnp > 100) clinicalRiskFactors.push('Elevated proBNP (>100 pg/mL)');
@@ -295,19 +264,16 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
         if (dm === 1) clinicalRiskFactors.push('Diabetes');
         if (nfatc3 > 1.5) clinicalRiskFactors.push('Elevated NFATc3 Biomarker');
 
-        // Clinical override based on number of risk factors
         let isHighRisk = riskProb > 0.5;
         let riskLevel = 'Low Risk';
         let overridden = false;
 
         if (clinicalRiskFactors.length >= 3) {
-          console.log('Clinical override: High risk:', clinicalRiskFactors);
           riskProb = Math.max(riskProb, 0.75);
           isHighRisk = true;
           riskLevel = 'High Risk';
           overridden = true;
         } else if (clinicalRiskFactors.length >= 1) {
-          console.log('Clinical override: Moderate risk:', clinicalRiskFactors);
           riskProb = Math.max(riskProb, 0.45);
           riskLevel = 'Moderate Risk';
           overridden = true;
@@ -326,15 +292,11 @@ const UserProfileScreen: React.FC<UserProfileScreenProps> = ({ onBack, onSave, p
             : 'Analysis from Offline Model (TFLite).'
         };
       } catch (e) {
-        console.error("TFLite inference error:", e);
+        console.error('TFLite inference error:', e);
       }
-    } else {
-      console.log("TFLite model not loaded.");
     }
 
-    // Fallback to Simulation if model failed
     if (!resultData) {
-      console.log("Model failed, showing simulation.");
       const dummyProbability = 0.75;
       resultData = {
         risk: dummyProbability > 0.5 ? 'High Risk' : 'Low Risk',

@@ -79,17 +79,7 @@ export default function App() {
 
 
   const handleProfileSave = async (profileData: any) => {
-    console.log('Profile saved:', profileData);
-
-    // Save to Firestore
-    const result = await DataService.saveAnalysisResult(profileData);
-
-    if (result.success) {
-      console.log('Data successfully saved to Firestore');
-    } else {
-      console.error('Failed to save data:', result.error);
-    }
-
+    await DataService.saveAnalysisResult(profileData);
     animateToScreen('home');
   };
 
